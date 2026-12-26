@@ -1,13 +1,15 @@
+
 name: Build unsigned IPA
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
 
 jobs:
   build:
     runs-on: macos-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,13 +26,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+
           OUT="$RUNNER_TEMP/out"
+          mkdir -p "$OUT"
+
           xcodebuild \
             -project Terminus.xcodeproj \
             -target Terminus \
             -configuration Release \
             -sdk iphoneos \
-            -derivedDataPath "$RUNNER_TEMP/dd" \
             CONFIGURATION_BUILD_DIR="$OUT" \
             ARCHS=arm64e \
             ONLY_ACTIVE_ARCH=NO \
@@ -39,6 +43,7 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
             build
+
           test -d "$OUT/Terminus.app"
           ls -la "$OUT/Terminus.app"
 
@@ -46,11 +51,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+
           rm -rf "$RUNNER_TEMP/Payload"
           mkdir -p "$RUNNER_TEMP/Payload"
-          cp -R "$RUNNER_TEMP/out/Terminus.app" "$RUNNER_TEMP/Payload/Terminus.app"
+
+          cp -R "$RUNNER_TEMP/out/Terminus.app" \
+            "$RUNNER_TEMP/Payload/Terminus.app"
+
           cd "$RUNNER_TEMP"
           zip -qry "$GITHUB_WORKSPACE/Terminus-unsigned.ipa" Payload
+
           ls -lh "$GITHUB_WORKSPACE/Terminus-unsigned.ipa"
 
       - name: Upload IPA
