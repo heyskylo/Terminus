@@ -117,13 +117,17 @@ static BOOL KRWNeedsH12CloneTransport(void) {
          [build isEqualToString:@"24B156"]) ||
         ([machine isEqualToString:@"iPhone12,8"] &&
          ([build isEqualToString:@"24A446"] ||
-          [build isEqualToString:@"24B156"]));
+          [build isEqualToString:@"24B156"])) ||
+        ([machine isEqualToString:@"iPhone14,7"] &&
+         [build isEqualToString:@"24A446"]);
 }
 
 static BOOL KRWNeedsLegacyMPSDialectVersion(void) {
     // 24A446's ANE compiler ships the MPS dialect at 1.3.13; the pinned
     // envelope was emitted against 1.3.14 and is rejected as too new.
-    return [KRWSysctlString("hw.machine") isEqualToString:@"iPhone12,8"] &&
+    NSString *machine = KRWSysctlString("hw.machine");
+    return ([machine isEqualToString:@"iPhone12,8"] ||
+            [machine isEqualToString:@"iPhone14,7"]) &&
         [KRWSysctlString("kern.osversion") isEqualToString:@"24A446"];
 }
 
