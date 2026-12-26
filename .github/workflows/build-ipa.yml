@@ -16,8 +16,16 @@ jobs:
         with:
           submodules: recursive
 
-      - name: List installed Xcode versions
-        run: ls -d /Applications/Xcode*.app
+      - name: Find all installed iOS SDKs
+        shell: bash
+        run: |
+          for app in /Applications/Xcode*.app; do
+            echo "=== $app ==="
+            DEVELOPER_DIR="$app/Contents/Developer" \
+              xcodebuild -version
+            DEVELOPER_DIR="$app/Contents/Developer" \
+              xcodebuild -showsdks
+          done
 
       - name: Select latest Xcode
         uses: maxim-lobanov/setup-xcode@v1
